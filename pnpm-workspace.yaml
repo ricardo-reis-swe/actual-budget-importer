@@ -1,3 +1,6 @@
 allowBuilds:
   better-sqlite3: true
   esbuild: true
+
+overrides:
+  handlebars: 4.7.10
