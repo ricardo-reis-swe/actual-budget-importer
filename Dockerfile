@@ -23,6 +23,9 @@ RUN pnpm prune --prod
 
 FROM ${NODE_IMAGE}
 
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
+  && rm -f /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack
+
 ENV APP_DATA_DIRECTORY=/data \
   APP_PORT=3000 \
   NODE_ENV=production
