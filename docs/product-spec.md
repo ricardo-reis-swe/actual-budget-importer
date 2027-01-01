@@ -519,6 +519,14 @@ people can use it.
   application header and fills the remaining page height. Show
   the same grouped options in both presentations, and keep parser
   selectors as dropdowns.
+- Let users find a category by typing wherever they select one. In the
+  dropdown presentation the category field itself becomes the text
+  field; the side panel shows a search field above its options.
+- Match every typed word against the group and category names together,
+  ignoring letter case and accents, and keep matches under their group
+  headings.
+- Let users choose a match with the keyboard, and keep the current
+  category when they leave the search without choosing one.
 - Save pending review changes automatically and show whether
   they are saving, saved, or failed to save.
 - Before publishing, show a confirmation containing the included
