@@ -218,6 +218,9 @@
   in both presentations.
 - Apply the preference only to category pickers. Keep parser selectors
   on the grouped dropdown.
+- Filter categories in the browser from the already loaded groups. Share
+  the filtering and keyboard handling between both presentations, keeping
+  focus in the text field while it points at the active option.
 
 ## Technology choices
 

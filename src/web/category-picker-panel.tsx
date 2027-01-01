@@ -1,8 +1,10 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import type { KeyboardEvent as ReactKeyboardEvent, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 
-import { GroupedSelectOptions, type GroupedSelectGroup } from './grouped-select.js';
 import { useDisplaySettings } from './display-settings.js';
+import type { GroupedSelectGroup } from './grouped-select.js';
+import { messages } from './messages.js';
+import { useSearchableOptions } from './searchable-options.js';
 
 const HEADER_HEIGHT_FALLBACK = 72;
 
@@ -10,6 +12,7 @@ export interface CategoryPickerPanelRequest {
   ariaLabel?: string;
   emptyLabel: string;
   groups: readonly GroupedSelectGroup[];
+  initialQuery: string;
   onChoose(value: string): void;
   showGroupLabels: boolean;
   source: object;
@@ -82,7 +85,7 @@ export function CategoryPickerPanelProvider({ children }: { children: ReactNode 
 }
 
 function CategoryPickerPanel({ onClose, request }: { onClose(): void; request: CategoryPickerPanelRequest }) {
-  const panel = useRef<HTMLElement>(null);
+  const searchInput = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     const previousOverflow = document.body.style.overflow;
@@ -90,18 +93,15 @@ function CategoryPickerPanel({ onClose, request }: { onClose(): void; request: C
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.preventDefault();
+        event.stopPropagation();
         onClose();
       }
     };
-    document.addEventListener('keydown', closeOnEscape);
-    const frame = requestAnimationFrame(() => {
-      const selectedOption = panel.current?.querySelector<HTMLButtonElement>('[role="option"][aria-selected="true"]');
-      (selectedOption ?? panel.current?.querySelector<HTMLButtonElement>('[role="option"]'))?.focus();
-    });
+    document.addEventListener('keydown', closeOnEscape, true);
+    searchInput.current?.focus({ preventScroll: true });
     return () => {
       document.body.style.overflow = previousOverflow;
-      document.removeEventListener('keydown', closeOnEscape);
-      cancelAnimationFrame(frame);
+      document.removeEventListener('keydown', closeOnEscape, true);
     };
   }, [onClose]);
 
@@ -110,29 +110,28 @@ function CategoryPickerPanel({ onClose, request }: { onClose(): void; request: C
     onClose();
   };
 
-  const navigate = (event: ReactKeyboardEvent<HTMLDivElement>) => {
-    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
-    event.preventDefault();
-    const options = [...(panel.current?.querySelectorAll<HTMLButtonElement>('[role="option"]') ?? [])];
-    const current = options.indexOf(document.activeElement as HTMLButtonElement);
-    const next = event.key === 'ArrowDown'
-      ? Math.min(current + 1, options.length - 1)
-      : Math.max(current - 1, 0);
-    options[next]?.focus();
-  };
-
-  const label = request.ariaLabel ?? 'Options';
+  const label = request.ariaLabel ?? messages.categorySearch.label;
+  const { inputProps, listbox } = useSearchableOptions({
+    ariaLabel: label,
+    emptyLabel: request.emptyLabel,
+    groups: request.groups,
+    initialQuery: request.initialQuery,
+    onChoose: choose,
+    showGroupLabels: request.showGroupLabels,
+    value: request.value,
+  });
 
   return <>
     <div className="category-picker-panel-backdrop" role="presentation" onPointerDown={(event) => { if (event.target === event.currentTarget) onClose(); }} />
-    <aside ref={panel} className="category-picker-panel" role="dialog" aria-modal="true" aria-label={label}>
+    <aside className="category-picker-panel" role="dialog" aria-modal="true" aria-label={label}>
       <div className="category-picker-panel-header">
         <span>{label}</span>
         <button type="button" className="secondary-button category-picker-panel-close" aria-label="Close" onClick={onClose}>×</button>
       </div>
-      <div className="category-picker-panel-options" role="listbox" aria-label={label} onKeyDown={navigate}>
-        <GroupedSelectOptions emptyLabel={request.emptyLabel} groups={request.groups} onChoose={choose} showGroupLabels={request.showGroupLabels} value={request.value} />
+      <div className="category-picker-panel-search">
+        <input {...inputProps} ref={searchInput} className="category-search-field" aria-label={messages.categorySearch.label} placeholder={messages.categorySearch.label} />
       </div>
+      <div className="category-picker-panel-options">{listbox}</div>
     </aside>
   </>;
 }

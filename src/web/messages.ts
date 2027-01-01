@@ -1,4 +1,8 @@
 export const messages = {
+  categorySearch: {
+    label: 'Search categories',
+    noMatches: 'No categories found',
+  },
   review: {
     unavailableCategory: 'Category unavailable in Actual Budget. Select a current category or Uncategorized.',
     categoryWarning: (count: number) => `${count} included transaction${count === 1 ? ' uses' : 's use'} a category that is no longer available in Actual Budget. Select a current category or Uncategorized for each affected transaction before publishing.`,
